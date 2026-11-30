@@ -141,6 +141,10 @@ var data = null;
 var isRevised = false;
 var rawAnswer = '';
 
+  function plain(s) {
+  return String(s).replace(/\*\*/g, '').replace(/^#{1,6}\s+/gm, '').replace(/^\s*\*\s+/gm, '- ').replace(/\*([^*\n]+)\*/g, '$1');
+}
+
 function setStep(n) {
   var els = $('steps').children;
   for (var i = 0; i < els.length; i++) {
@@ -248,13 +252,13 @@ $('checkBtn').onclick = function () {
 $('request').oninput = function () { isRevised = false; };
 
 function render() {
-  $('restatement').textContent = data.restatement;
+  $('restatement').textContent = plain(data.restatement);
   marks = data.assumptions.map(function () { return null; });
 
   var ul = $('assumptions'); ul.textContent = '';
   data.assumptions.forEach(function (text, i) {
     var li = document.createElement('li');
-    var span = document.createElement('span'); span.className = 'assume-text'; span.textContent = text;
+    var span = document.createElement('span'); span.className = 'assume-text'; span.textContent = plain(text);
     var ok = document.createElement('button'); ok.textContent = 'Correct'; ok.className = 'small ghost';
     var bad = document.createElement('button'); bad.textContent = 'Wrong'; bad.className = 'small ghost';
     ok.onclick = function () { marks[i] = 'ok'; ok.className = 'small on-ok'; bad.className = 'small ghost'; };
@@ -266,7 +270,7 @@ function render() {
   var qs = $('questions'); qs.textContent = '';
   data.questions.forEach(function (text) {
     var li = document.createElement('li');
-    var span = document.createElement('span'); span.className = 'q-text'; span.textContent = text;
+    var span = document.createElement('span'); span.className = 'q-text'; span.textContent = plain(text);
     var input = document.createElement('input'); input.placeholder = 'Your answer';
     li.appendChild(span); li.appendChild(input);
     qs.appendChild(li);
@@ -291,7 +295,7 @@ $('buildBtn').onclick = function () {
     });
     var out = await post('/api/improve', { request: $('request').value.trim(), wrong: wrong, answers: answers });
     $('orig').value = $('request').value;
-    $('revised').value = out.prompt;
+    $('revised').value = plain(out.prompt);
     $('compare').classList.remove('hidden');
     setStep(3);
     $('compare').scrollIntoView({ behavior: 'smooth' });
