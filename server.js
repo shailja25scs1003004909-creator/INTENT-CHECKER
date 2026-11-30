@@ -12,7 +12,7 @@ const IMPROVE_SYSTEM =
   'You rewrite a user request into a clear, well-structured prompt for an AI assistant. Do NOT answer the request. ' +
   'Use the original request, the assumptions the user marked WRONG, and the answers to the questions. ' +
   'Write the prompt with these labelled parts: Role, Goal, Context, Constraints, Output format. ' +
-  'Turn each wrong assumption into a constraint. Keep it under 150 words. Reply with the prompt text only.';
+  'Turn each wrong assumption into a constraint. Keep it under 150 words. Reply with plain text only: no markdown, no asterisks, no # symbols.';
  
 async function callClaude(system, user, maxTokens) {
   const key = process.env.GEMINI_API_KEY;
