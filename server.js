@@ -43,7 +43,7 @@ const handlers = {
     const input = `Original request:\n${b.request}\n\nAssumptions marked WRONG:\n${wrong}\n\nAnswers:\n${answers}`;
     return { prompt: (await callClaude(IMPROVE_SYSTEM, input, 400)).trim() };
   },
-  '/api/run': async (b) => ({ answer: (await callClaude('', String(b.prompt || ''), 800)).trim() })
+  '/api/run': async (b) => ({ answer: (await callClaude('', String(b.prompt || ''), 2000)).trim() })
 };
  
 http.createServer((req, res) => {
