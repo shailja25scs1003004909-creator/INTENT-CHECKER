@@ -1,68 +1,190 @@
-!doctype html>
-<html>
+<!doctype html>
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Intent Checker</title>
   <style>
-    body { font-family: system-ui, sans-serif; max-width: 820px; margin: 20px auto; padding: 0 16px; line-height: 1.5; }
-    textarea { width: 100%; min-height: 90px; padding: 8px; box-sizing: border-box; font: inherit; }
-    input { width: 100%; padding: 6px; box-sizing: border-box; font: inherit; }
-    button { padding: 6px 12px; margin: 4px 4px 4px 0; cursor: pointer; }
-    li { margin: 8px 0; }
-    .on-ok { background: #1e8a4c; color: #fff; }
-    .on-bad { background: #c0392b; color: #fff; }
+    :root {
+      --bg: #0f1115;
+      --card: #171a21;
+      --card-2: #1d212a;
+      --text: #e6e8ee;
+      --muted: #8b91a0;
+      --border: #262a35;
+      --accent: #7c8cff;
+      --ok: #3fb97a;
+      --bad: #e5645a;
+      --warn-bg: #2a2412;
+      --warn-text: #e8d48b;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; background: var(--bg); color: var(--text);
+      font-family: system-ui, -apple-system, "Segoe UI", sans-serif; line-height: 1.6;
+    }
+    .wrap { max-width: 760px; margin: 0 auto; padding: 32px 16px 64px; }
+    h1 { font-size: 24px; margin: 0 0 4px; letter-spacing: -0.01em; }
+    .tag { color: var(--muted); margin: 0 0 24px; font-size: 14px; }
+
+    .steps { display: flex; gap: 8px; margin-bottom: 20px; }
+    .step { flex: 1; font-size: 12px; color: var(--muted); border-top: 2px solid var(--border); padding-top: 6px; }
+    .step.done { border-color: var(--accent); color: var(--text); }
+    .step.now { border-color: var(--accent); color: var(--accent); font-weight: 600; }
+
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 20px; margin-top: 16px; }
+    .card h2 { font-size: 16px; margin: 0 0 12px; }
+    .card h3 { font-size: 13px; margin: 18px 0 6px; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; }
+    label { font-size: 13px; color: var(--muted); display: block; margin-bottom: 6px; }
+
+    textarea, input {
+      width: 100%; background: var(--card-2); color: var(--text); font: inherit;
+      border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; outline: none;
+    }
+    textarea { min-height: 96px; resize: vertical; }
+    textarea:focus, input:focus { border-color: var(--accent); }
+    ::placeholder { color: #5d6372; }
+
+    button {
+      background: var(--accent); color: #0f1115; border: 0; border-radius: 8px;
+      padding: 9px 16px; font: inherit; font-weight: 600; cursor: pointer; margin: 8px 8px 0 0;
+    }
+    button:hover { opacity: .85; }
+    button:disabled { opacity: .5; cursor: wait; }
+    button.ghost { background: transparent; color: var(--text); border: 1px solid var(--border); }
+    button.small { padding: 3px 10px; font-size: 12px; margin: 0 4px 0 0; }
+    button.on-ok { background: var(--ok); color: #0f1115; border-color: var(--ok); }
+    button.on-bad { background: var(--bad); color: #0f1115; border-color: var(--bad); }
+
+    ul.clean { list-style: none; padding: 0; margin: 0; }
+    ul.clean li { padding: 10px 0; border-bottom: 1px solid var(--border); }
+    ul.clean li:last-child { border-bottom: 0; }
+    .assume-text { display: block; margin-bottom: 6px; }
+    .q-text { display: block; margin-bottom: 6px; }
+
     .cols { display: flex; gap: 12px; flex-wrap: wrap; }
-    .cols > div { flex: 1; min-width: 260px; }
+    .cols > div { flex: 1; min-width: 240px; }
+    #revised { min-height: 220px; }
+
     .hidden { display: none; }
-    #msg { color: #c0392b; }
-    #demo { background: #fff6e0; padding: 8px 12px; border-radius: 6px; }
-    #answer { white-space: pre-wrap; background: #f1f2f8; padding: 12px; border-radius: 6px; }
-    section { margin-top: 20px; }
+    #msg { color: var(--bad); font-size: 14px; margin-left: 4px; }
+    #demo { background: var(--warn-bg); color: var(--warn-text); padding: 10px 14px; border-radius: 8px; font-size: 14px; margin-bottom: 12px; }
+
+    #answer { font-size: 15px; }
+    #answer h2, #answer h3, #answer h4, #answer h5 { margin: 18px 0 6px; }
+    #answer p { margin: 8px 0; }
+    #answer ul { padding-left: 20px; }
+    #answer a { color: var(--accent); }
+    #answer hr { border: 0; border-top: 1px solid var(--border); margin: 16px 0; }
+    #answer code { background: var(--card-2); padding: 1px 5px; border-radius: 4px; font-size: 13px; }
+    #answer pre { background: var(--card-2); padding: 12px; border-radius: 8px; overflow-x: auto; }
+    #answer pre code { padding: 0; background: none; }
+
+    .spin { display: inline-block; width: 12px; height: 12px; margin-right: 8px; vertical-align: -1px;
+      border: 2px solid #0f1115; border-top-color: transparent; border-radius: 50%; animation: spin .7s linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
   </style>
 </head>
 <body>
+<div class="wrap">
   <h1>Intent Checker</h1>
-  <p id="demo" class="hidden">Demo mode: no AI server reached, so these are example answers, not real AI output.</p>
- 
-  <label for="request">Your request</label>
-  <textarea id="request" placeholder="e.g. give me notes for tomorrow's networking practical"></textarea>
-  <button id="checkBtn">Check understanding</button>
-  <span id="msg"></span>
- 
-  <section id="result" class="hidden">
+  <p class="tag">Check that the AI understood you before it answers.</p>
+
+  <div class="steps" id="steps">
+    <div class="step">1 Request</div>
+    <div class="step">2 Understanding</div>
+    <div class="step">3 Improve</div>
+    <div class="step">4 Answer</div>
+  </div>
+
+  <div id="demo" class="hidden">Demo mode: the AI server could not be reached, so these are example answers, not real AI output.</div>
+
+  <section class="card">
+    <label for="request">Your request</label>
+    <textarea id="request" placeholder="e.g. give me notes for tomorrow's networking practical"></textarea>
+    <button id="checkBtn">Check understanding</button>
+    <span id="msg"></span>
+  </section>
+
+  <section id="result" class="card hidden">
     <h2>How the AI understood this</h2>
-    <p id="restatement"></p>
-    <h3>Assumptions (mark each)</h3>
-    <ul id="assumptions"></ul>
-    <h3>Questions (answer them)</h3>
-    <ul id="questions"></ul>
+    <p id="restatement" style="margin:0"></p>
+    <h3>Assumptions: mark each one</h3>
+    <ul id="assumptions" class="clean"></ul>
+    <h3>Questions: answer them</h3>
+    <ul id="questions" class="clean"></ul>
     <button id="buildBtn">Build improved prompt</button>
     <button id="runBtn1" class="hidden">Looks right: run the request</button>
   </section>
- 
-  <section id="compare" class="hidden">
+
+  <section id="compare" class="card hidden">
     <h2>Original vs improved prompt</h2>
     <div class="cols">
-      <div><b>Original</b><textarea id="orig" readonly></textarea></div>
-      <div><b>Improved (you can edit)</b><textarea id="revised" style="min-height:200px"></textarea></div>
+      <div><label>Original</label><textarea id="orig" readonly></textarea></div>
+      <div><label>Improved (you can edit)</label><textarea id="revised"></textarea></div>
     </div>
-    <button id="recheckBtn">Re-check understanding of improved prompt</button>
+    <button id="recheckBtn">Re-check the improved prompt</button>
   </section>
- 
-  <section id="answerBox" class="hidden">
+
+  <section id="answerBox" class="card hidden">
     <h2>Answer</h2>
     <div id="answer"></div>
+    <button id="copyBtn" class="ghost">Copy answer</button>
   </section>
- 
+</div>
+
 <script>
 var $ = function (id) { return document.getElementById(id); };
 var cache = {};
 var marks = [];
 var data = null;
-var isRevised = false;   // true after the user re-checks the improved prompt
- 
-// ---------- demo-mode fallbacks (used when the server is unreachable) ----------
+var isRevised = false;
+var rawAnswer = '';
+
+function setStep(n) {
+  var els = $('steps').children;
+  for (var i = 0; i < els.length; i++) {
+    els[i].className = 'step' + (i + 1 < n ? ' done' : i + 1 === n ? ' now' : '');
+  }
+}
+setStep(1);
+
+function esc(s) {
+  return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
+function inline(s) {
+  s = esc(s);
+  s = s.replace(/`([^`]+)`/g, '<code>$1</code>');
+  s = s.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+  s = s.replace(/(^|[^*\w])\*([^*\s][^*]*)\*/g, '$1<em>$2</em>');
+  s = s.replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>');
+  return s;
+}
+function md(text) {
+  var out = [], inList = false, inCode = false, code = [];
+  function closeList() { if (inList) { out.push('</ul>'); inList = false; } }
+  text.split('\n').forEach(function (line) {
+    if (/^```/.test(line)) {
+      if (inCode) { out.push('<pre><code>' + esc(code.join('\n')) + '</code></pre>'); code = []; inCode = false; }
+      else { closeList(); inCode = true; }
+      return;
+    }
+    if (inCode) { code.push(line); return; }
+    var m = line.match(/^(#{1,4})\s+(.*)/);
+    if (m) { closeList(); var lv = m[1].length + 1; out.push('<h' + lv + '>' + inline(m[2]) + '</h' + lv + '>'); }
+    else if (/^\s*([-*]|\d+\.)\s+/.test(line)) {
+      if (!inList) { out.push('<ul>'); inList = true; }
+      out.push('<li>' + inline(line.replace(/^\s*([-*]|\d+\.)\s+/, '')) + '</li>');
+    }
+    else if (/^\s*---+\s*$/.test(line)) { closeList(); out.push('<hr>'); }
+    else if (line.trim() === '') { closeList(); }
+    else { closeList(); out.push('<p>' + inline(line) + '</p>'); }
+  });
+  closeList();
+  if (inCode) out.push('<pre><code>' + esc(code.join('\n')) + '</code></pre>');
+  return out.join('');
+}
+
 function mock(path, b) {
   if (path === '/api/understand') {
     return {
@@ -81,78 +203,82 @@ function mock(path, b) {
     lines.push('Output format: Clear, structured, concise.');
     return { prompt: lines.join('\n') };
   }
-  return { answer: 'DEMO ANSWER: a real model would respond to your improved prompt here.' };
+  return { answer: '## Demo answer\n\nA real model would respond to your **improved prompt** here.\n\n- Point one\n- Point two' };
 }
- 
+
 async function post(path, body) {
   var key = path + JSON.stringify(body);
-  if (cache[key]) return cache[key];   // same input = no new API call
-  var out;
+  if (cache[key]) return cache[key];
+  var out, r;
   try {
-    var r = await fetch(path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+    r = await fetch(path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
     out = await r.json();
-    if (!r.ok) throw new Error(out.error || 'error');
   } catch (e) {
     out = mock(path, body);
     $('demo').classList.remove('hidden');
+    cache[key] = out;
+    return out;
   }
+  if (!r.ok) throw new Error(out.error || 'Server error');
   cache[key] = out;
   return out;
 }
- 
+
 async function busy(btn, label, fn) {
-  var old = btn.textContent;
-  btn.disabled = true; btn.textContent = label;
-  try { await fn(); } finally { btn.disabled = false; btn.textContent = old; }
+  var old = btn.innerHTML;
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spin"></span>' + label;
+  $('msg').textContent = '';
+  try { await fn(); }
+  catch (e) { $('msg').textContent = 'Error: ' + e.message; }
+  finally { btn.disabled = false; btn.innerHTML = old; }
 }
- 
-// ---------- step 1: check understanding ----------
+
 async function check() {
   var request = $('request').value.trim();
-  $('msg').textContent = '';
   if (request.length < 10) { $('msg').textContent = 'Please add more detail.'; return; }
   data = await post('/api/understand', { request: request });
   render();
 }
 $('checkBtn').onclick = function () {
   isRevised = false;
+  $('compare').classList.add('hidden');
   busy($('checkBtn'), 'Checking...', check);
 };
 $('request').oninput = function () { isRevised = false; };
- 
+
 function render() {
   $('restatement').textContent = data.restatement;
   marks = data.assumptions.map(function () { return null; });
- 
+
   var ul = $('assumptions'); ul.textContent = '';
   data.assumptions.forEach(function (text, i) {
     var li = document.createElement('li');
-    li.appendChild(document.createTextNode(text + ' '));
-    var ok = document.createElement('button'); ok.textContent = 'Correct';
-    var bad = document.createElement('button'); bad.textContent = 'Wrong';
-    ok.onclick = function () { marks[i] = 'ok'; ok.className = 'on-ok'; bad.className = ''; };
-    bad.onclick = function () { marks[i] = 'bad'; bad.className = 'on-bad'; ok.className = ''; };
-    li.appendChild(ok); li.appendChild(bad);
+    var span = document.createElement('span'); span.className = 'assume-text'; span.textContent = text;
+    var ok = document.createElement('button'); ok.textContent = 'Correct'; ok.className = 'small ghost';
+    var bad = document.createElement('button'); bad.textContent = 'Wrong'; bad.className = 'small ghost';
+    ok.onclick = function () { marks[i] = 'ok'; ok.className = 'small on-ok'; bad.className = 'small ghost'; };
+    bad.onclick = function () { marks[i] = 'bad'; bad.className = 'small on-bad'; ok.className = 'small ghost'; };
+    li.appendChild(span); li.appendChild(ok); li.appendChild(bad);
     ul.appendChild(li);
   });
- 
+
   var qs = $('questions'); qs.textContent = '';
   data.questions.forEach(function (text) {
     var li = document.createElement('li');
-    li.appendChild(document.createTextNode(text));
-    var input = document.createElement('input');
-    li.appendChild(input);
+    var span = document.createElement('span'); span.className = 'q-text'; span.textContent = text;
+    var input = document.createElement('input'); input.placeholder = 'Your answer';
+    li.appendChild(span); li.appendChild(input);
     qs.appendChild(li);
   });
- 
+
   $('result').classList.remove('hidden');
-  // after the improved prompt was re-checked, offer to run it
   $('runBtn1').classList.toggle('hidden', !isRevised);
   $('buildBtn').classList.toggle('hidden', isRevised);
   $('answerBox').classList.add('hidden');
+  setStep(2);
 }
- 
-// ---------- step 2: AI writes an improved prompt ----------
+
 $('buildBtn').onclick = function () {
   busy($('buildBtn'), 'Improving...', async function () {
     var wrong = [];
@@ -167,27 +293,34 @@ $('buildBtn').onclick = function () {
     $('orig').value = $('request').value;
     $('revised').value = out.prompt;
     $('compare').classList.remove('hidden');
-    $('compare').scrollIntoView();
+    setStep(3);
+    $('compare').scrollIntoView({ behavior: 'smooth' });
   });
 };
- 
-// ---------- step 3: re-check the improved prompt ----------
+
 $('recheckBtn').onclick = function () {
   $('request').value = $('revised').value;
   isRevised = true;
   busy($('recheckBtn'), 'Checking...', check);
 };
- 
-// ---------- step 4: run the final request ----------
+
 $('runBtn1').onclick = function () {
   busy($('runBtn1'), 'Running...', async function () {
     var out = await post('/api/run', { prompt: $('request').value.trim() });
-    $('answer').textContent = out.answer;
+    rawAnswer = out.answer;
+    $('answer').innerHTML = md(rawAnswer);
     $('answerBox').classList.remove('hidden');
-    $('answerBox').scrollIntoView();
+    setStep(4);
+    $('answerBox').scrollIntoView({ behavior: 'smooth' });
   });
+};
+
+$('copyBtn').onclick = function () {
+  var btn = $('copyBtn');
+  function done(t) { btn.textContent = t; setTimeout(function () { btn.textContent = 'Copy answer'; }, 1500); }
+  if (navigator.clipboard) navigator.clipboard.writeText(rawAnswer).then(function () { done('Copied'); }, function () { done('Copy failed'); });
+  else done('Copy not supported');
 };
 </script>
 </body>
 </html>
- 
